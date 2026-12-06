@@ -1,0 +1,47 @@
+<section class="card">
+  <h2>3. IVA y propina</h2>
+
+  <label class="switch">
+    <input
+      type="checkbox"
+      [ngModel]="store.settings().pricesIncludeTax"
+      (ngModelChange)="store.updateSettings({ pricesIncludeTax: $event })"
+    />
+    Los precios de la boleta ya incluyen IVA
+  </label>
+
+  <div class="settings-grid">
+    <label>
+      IVA (%)
+      <input
+        type="number"
+        min="0"
+        [ngModel]="store.settings().taxRate"
+        (ngModelChange)="setRate('taxRate', $event)"
+      />
+    </label>
+
+    <label>
+      Propina (%)
+      <input
+        type="number"
+        min="0"
+        [ngModel]="store.settings().tipRate"
+        (ngModelChange)="setRate('tipRate', $event)"
+      />
+    </label>
+  </div>
+
+  <div class="assign">
+    @for (preset of tipPresets; track preset) {
+      <button
+        type="button"
+        class="toggle"
+        [class.active]="store.settings().tipRate === preset"
+        (click)="setRate('tipRate', preset)"
+      >
+        {{ preset === 0 ? 'Sin propina' : preset + '%' }}
+      </button>
+    }
+  </div>
+</section>

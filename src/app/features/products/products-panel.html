@@ -1,0 +1,92 @@
+<section class="card">
+  <h2>2. Productos de la boleta</h2>
+
+  <form class="product-form" (ngSubmit)="add()">
+    <input
+      name="productName"
+      placeholder="Producto (ej: Pizza)"
+      autocomplete="off"
+      [(ngModel)]="name"
+    />
+    <input
+      name="productQty"
+      type="number"
+      min="1"
+      step="1"
+      title="Cantidad"
+      [(ngModel)]="quantity"
+    />
+    <input
+      name="productPrice"
+      type="number"
+      min="0"
+      placeholder="Precio unitario"
+      [(ngModel)]="price"
+    />
+    <button type="submit" [disabled]="!name().trim() || price() === null">Agregar</button>
+  </form>
+
+  @for (product of store.products(); track product.id) {
+    <article class="product" [class.unassigned]="product.assignedTo.length === 0">
+      <div class="product-header">
+        <input
+          class="product-name"
+          aria-label="Nombre del producto"
+          [ngModel]="product.name"
+          (ngModelChange)="store.updateProduct(product.id, { name: $event })"
+        />
+        <input
+          class="num"
+          type="number"
+          min="1"
+          aria-label="Cantidad"
+          [ngModel]="product.quantity"
+          (ngModelChange)="updateNumber(product, 'quantity', $event)"
+        />
+        <span class="times">×</span>
+        <input
+          class="num price"
+          type="number"
+          min="0"
+          aria-label="Precio unitario"
+          [ngModel]="product.unitPrice"
+          (ngModelChange)="updateNumber(product, 'unitPrice', $event)"
+        />
+        <strong class="line-total">{{ product.unitPrice * product.quantity | clp }}</strong>
+        <button
+          type="button"
+          class="icon-btn"
+          aria-label="Eliminar producto"
+          (click)="store.removeProduct(product.id)"
+        >
+          🗑
+        </button>
+      </div>
+
+      @if (store.people().length) {
+        <div class="assign">
+          <button
+            type="button"
+            class="toggle"
+            [class.active]="isAssignedToAll(product)"
+            (click)="store.toggleAssignAll(product.id)"
+          >
+            Todos
+          </button>
+          @for (person of store.people(); track person.id) {
+            <button
+              type="button"
+              class="toggle"
+              [class.active]="isAssigned(product, person.id)"
+              (click)="store.toggleAssignment(product.id, person.id)"
+            >
+              {{ person.name }}
+            </button>
+          }
+        </div>
+      }
+    </article>
+  } @empty {
+    <p class="hint">Ingresa los productos tal como aparecen en la boleta.</p>
+  }
+</section>

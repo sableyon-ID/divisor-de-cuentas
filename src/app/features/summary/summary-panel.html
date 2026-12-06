@@ -1,0 +1,64 @@
+@let result = store.result();
+@let settings = store.settings();
+
+<section class="card summary">
+  <h2>Resumen</h2>
+
+  @if (result.unassignedProducts.length) {
+    <div class="warning">
+      Hay {{ result.unassignedProducts.length }} producto(s) sin asignar por
+      {{ result.unassignedAmount | clp }}:
+      @for (p of result.unassignedProducts; track p.id; let last = $last) {
+        <strong>{{ p.name }}</strong>{{ last ? '.' : ', ' }}
+      }
+    </div>
+  }
+
+  @for (split of result.people; track split.person.id) {
+    <details class="person-split">
+      <summary>
+        <span>{{ split.person.name }}</span>
+        <strong>{{ split.total | clp }}</strong>
+      </summary>
+
+      <ul class="breakdown">
+        @for (item of split.items; track item.productId) {
+          <li>
+            <span>
+              {{ item.productName }}
+              @if (item.sharedWith > 1) {
+                <small>(÷{{ item.sharedWith }})</small>
+              }
+            </span>
+            <span>{{ item.amount | clp }}</span>
+          </li>
+        } @empty {
+          <li class="hint">Sin productos asignados</li>
+        }
+        @if (!settings.pricesIncludeTax) {
+          <li><span>IVA {{ settings.taxRate }}%</span><span>{{ split.tax | clp }}</span></li>
+        }
+        @if (settings.tipRate > 0) {
+          <li><span>Propina {{ settings.tipRate }}%</span><span>{{ split.tip | clp }}</span></li>
+        }
+      </ul>
+    </details>
+  } @empty {
+    <p class="hint">Aquí verás cuánto paga cada uno.</p>
+  }
+
+  @if (result.people.length) {
+    <dl class="totals">
+      <dt>Neto</dt>
+      <dd>{{ result.net | clp }}</dd>
+      <dt>IVA ({{ settings.taxRate }}%{{ settings.pricesIncludeTax ? ', incluido' : '' }})</dt>
+      <dd>{{ result.tax | clp }}</dd>
+      @if (settings.tipRate > 0) {
+        <dt>Propina ({{ settings.tipRate }}%)</dt>
+        <dd>{{ result.tip | clp }}</dd>
+      }
+      <dt class="grand">Total</dt>
+      <dd class="grand">{{ result.total | clp }}</dd>
+    </dl>
+  }
+</section>
