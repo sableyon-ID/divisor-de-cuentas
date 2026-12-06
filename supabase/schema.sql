@@ -519,7 +519,8 @@ begin
     return null;
   end if;
 
-  delete from admin_login_failures;
+  -- Supabase exige WHERE en todo DELETE hecho desde la API, aunque se borre todo
+  delete from admin_login_failures where true;
   delete from admin_sessions where expires_at < now();
   insert into admin_sessions (expires_at) values (now() + interval '30 days')
   returning token into v_token;

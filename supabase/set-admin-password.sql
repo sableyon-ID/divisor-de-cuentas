@@ -15,4 +15,4 @@ values (1, extensions.crypt('CAMBIA-ESTA-CONTRASENA', extensions.gen_salt('bf'))
 on conflict (id) do update set password_hash = excluded.password_hash;
 
 -- Cierra las sesiones de administrador que hubiera abiertas
-delete from public.admin_sessions;
+delete from public.admin_sessions where true;
