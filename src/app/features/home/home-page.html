@@ -1,0 +1,59 @@
+<main class="narrow">
+  @if (notConfigured) {
+    <div class="warning">
+      Falta configurar Supabase en <code>src/app/core/config/supabase.config.ts</code>.
+    </div>
+  }
+
+  <section class="card">
+    <h2>Nueva cuenta compartida</h2>
+    <p class="hint">
+      Ingresa los productos de la boleta y comparte el link: cada persona marca lo que consumió.
+    </p>
+    <form class="row" (ngSubmit)="create()">
+      <input
+        name="title"
+        placeholder="Nombre (ej: Cumpleaños Ana)"
+        autocomplete="off"
+        maxlength="80"
+        [(ngModel)]="title"
+      />
+      <button type="submit" [disabled]="creating()">
+        {{ creating() ? 'Creando...' : 'Crear' }}
+      </button>
+    </form>
+    @if (error()) {
+      <p class="error-text">{{ error() }}</p>
+    }
+  </section>
+
+  @if (recent().length) {
+    <section class="card">
+      <h2>Tus cuentas recientes</h2>
+      <ul class="recent">
+        @for (access of recent(); track access.code) {
+          <li>
+            <a [routerLink]="['/c', access.code]">
+              <strong>{{ access.title || access.code }}</strong>
+              <small>
+                {{ access.lastVisit | date: 'dd/MM/yyyy HH:mm' }}
+                @if (access.adminToken) {
+                  · creada por ti
+                }
+              </small>
+            </a>
+            <button
+              type="button"
+              class="icon-btn"
+              title="Quitar de la lista"
+              [attr.aria-label]="'Quitar ' + (access.title || access.code) + ' de la lista'"
+              (click)="forget(access.code)"
+            >
+              ×
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</main>

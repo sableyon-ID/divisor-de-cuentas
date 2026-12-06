@@ -1,22 +1,16 @@
-import { Component, inject } from '@angular/core';
-import { BillStore } from './core/services/bill-store';
-import { PeoplePanel } from './features/people/people-panel';
-import { ProductsPanel } from './features/products/products-panel';
-import { SettingsPanel } from './features/settings/settings-panel';
-import { SummaryPanel } from './features/summary/summary-panel';
+import { Component } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
-/** Componente raíz: organiza los paneles de la aplicación. */
+/** Componente raíz: encabezado y la página actual. */
 @Component({
   selector: 'app-root',
-  imports: [PeoplePanel, ProductsPanel, SettingsPanel, SummaryPanel],
-  templateUrl: './app.html',
+  imports: [RouterOutlet, RouterLink],
+  template: `
+    <header class="app-header">
+      <a routerLink="/"><h1>Divisor de Cuentas</h1></a>
+      <a routerLink="/" class="header-link">+ Nueva cuenta</a>
+    </header>
+    <router-outlet />
+  `,
 })
-export class App {
-  private readonly store = inject(BillStore);
-
-  protected newBill(): void {
-    if (confirm('¿Borrar todo y empezar una cuenta nueva?')) {
-      this.store.reset();
-    }
-  }
-}
+export class App {}

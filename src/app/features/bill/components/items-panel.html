@@ -1,0 +1,132 @@
+@let bill = store.bill()!;
+@let me = store.me();
+@let isAdmin = store.isAdmin();
+
+<section class="card">
+  <h2>Productos de la boleta</h2>
+
+  @if (isAdmin) {
+    <form class="product-form" (ngSubmit)="add()">
+      <input
+        name="productName"
+        placeholder="Producto (ej: Pizza)"
+        autocomplete="off"
+        maxlength="100"
+        [(ngModel)]="name"
+      />
+      <input name="productQty" type="number" min="1" step="1" title="Cantidad" [(ngModel)]="quantity" />
+      <input
+        name="productPrice"
+        type="number"
+        min="0"
+        placeholder="Precio unitario"
+        [(ngModel)]="price"
+      />
+      <button type="submit" [disabled]="adding()">
+        Agregar
+      </button>
+    </form>
+  } @else if (me && !bill.locked) {
+    <p class="hint">
+      Toca <strong>"Es mío"</strong> en lo que consumiste. Si lo compartiste, márcalo igual: se
+      divide entre quienes lo marquen.
+    </p>
+  }
+
+  @for (item of bill.items; track item.id) {
+    @let claimers = claimersOf(item.id);
+    @let mine = !!me && store.isClaimedBy(item.id, me.id);
+
+    <article class="product" [class.unassigned]="!claimers.length" [class.mine]="mine">
+      @if (isAdmin) {
+        <div class="product-header">
+          <input
+            class="product-name"
+            aria-label="Nombre del producto"
+            maxlength="100"
+            [value]="item.name"
+            (change)="store.updateItem(item, { name: textOf($event) })"
+          />
+          <input
+            class="num"
+            type="number"
+            min="1"
+            aria-label="Cantidad"
+            [value]="item.quantity"
+            (change)="store.updateItem(item, { quantity: numberOf($event) })"
+          />
+          <span class="times">×</span>
+          <input
+            class="num price"
+            type="number"
+            min="0"
+            aria-label="Precio unitario"
+            [value]="item.unitPrice"
+            (change)="store.updateItem(item, { unitPrice: numberOf($event) })"
+          />
+          <strong class="line-total">{{ item.unitPrice * item.quantity | clp }}</strong>
+          <button
+            type="button"
+            class="icon-btn"
+            aria-label="Eliminar producto"
+            (click)="confirmDelete(item.id, item.name)"
+          >
+            🗑
+          </button>
+        </div>
+
+        @if (bill.participants.length) {
+          <div class="assign">
+            @for (person of bill.participants; track person.id) {
+              <button
+                type="button"
+                class="toggle"
+                [class.active]="store.isClaimedBy(item.id, person.id)"
+                [disabled]="bill.locked"
+                (click)="store.toggleClaim(item.id, person.id)"
+              >
+                {{ person.name }}
+              </button>
+            }
+          </div>
+        }
+      } @else {
+        <div class="item-view">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <small class="hint">{{ item.quantity }} × {{ item.unitPrice | clp }}</small>
+          </div>
+          <strong>{{ item.unitPrice * item.quantity | clp }}</strong>
+        </div>
+
+        <div class="claim-row">
+          <small class="hint">
+            @if (claimers.length) {
+              {{ namesOf(claimers) }}
+              @if (claimers.length > 1) {
+                · se divide en {{ claimers.length }}
+              }
+            } @else {
+              Nadie lo ha marcado
+            }
+          </small>
+          @if (me) {
+            <button
+              type="button"
+              class="toggle"
+              [class.active]="mine"
+              [disabled]="bill.locked"
+              (click)="store.toggleClaim(item.id, me.id)"
+            >
+              {{ mine ? '✓ Es mío' : 'Es mío' }}
+            </button>
+          }
+        </div>
+      }
+    </article>
+  } @empty {
+    <p class="hint">
+      {{ isAdmin ? 'Ingresa los productos tal como aparecen en la boleta.' : 'Aún no hay productos.' }}
+    </p>
+  }
+</section>

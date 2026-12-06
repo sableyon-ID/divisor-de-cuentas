@@ -1,12 +1,13 @@
-@let result = store.result();
-@let settings = store.settings();
+@let result = store.result()!;
+@let settings = store.bill()!.settings;
+@let meId = store.me()?.id;
 
 <section class="card summary">
   <h2>Resumen</h2>
 
   @if (result.unassignedProducts.length) {
     <div class="warning">
-      Hay {{ result.unassignedProducts.length }} producto(s) sin asignar por
+      Falta marcar {{ result.unassignedProducts.length }} producto(s) por
       {{ result.unassignedAmount | clp }}:
       @for (p of result.unassignedProducts; track p.id; let last = $last) {
         <strong>{{ p.name }}</strong>{{ last ? '.' : ', ' }}
@@ -15,9 +16,14 @@
   }
 
   @for (split of result.people; track split.person.id) {
-    <details class="person-split">
+    <details class="person-split" [class.me]="split.person.id === meId" [open]="split.person.id === meId">
       <summary>
-        <span>{{ split.person.name }}</span>
+        <span>
+          {{ split.person.name }}
+          @if (split.person.id === meId) {
+            <small>(tú)</small>
+          }
+        </span>
         <strong>{{ split.total | clp }}</strong>
       </summary>
 
@@ -33,7 +39,7 @@
             <span>{{ item.amount | clp }}</span>
           </li>
         } @empty {
-          <li class="hint">Sin productos asignados</li>
+          <li class="hint">Sin productos marcados</li>
         }
         @if (!settings.pricesIncludeTax) {
           <li><span>IVA {{ settings.taxRate }}%</span><span>{{ split.tax | clp }}</span></li>

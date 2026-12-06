@@ -1,0 +1,46 @@
+@switch (store.status()) {
+  @case ('loading') {
+    <p class="center hint">Cargando cuenta...</p>
+  }
+  @case ('not-found') {
+    <section class="card narrow center">
+      <h2>No encontramos esta cuenta</h2>
+      <p class="hint">Revisa que el link esté completo.</p>
+      <a routerLink="/">Ir al inicio</a>
+    </section>
+  }
+  @case ('error') {
+    <section class="card narrow center">
+      <h2>No se pudo cargar la cuenta</h2>
+      <p class="hint">{{ store.error() }}</p>
+      <button type="button" (click)="ngOnInit()">Reintentar</button>
+    </section>
+  }
+  @case ('ready') {
+    @if (store.error()) {
+      <div class="toast" role="alert">
+        {{ store.error() }}
+        <button type="button" class="icon-btn" aria-label="Cerrar" (click)="store.error.set(null)">
+          ×
+        </button>
+      </div>
+    }
+
+    <main class="layout">
+      <div class="column">
+        <app-share-panel />
+        @if (!store.me()) {
+          <app-join-panel />
+        }
+        <app-items-panel />
+        <app-participants-panel />
+        @if (store.isAdmin()) {
+          <app-settings-panel />
+        }
+      </div>
+      <aside class="column sticky">
+        <app-summary-panel />
+      </aside>
+    </main>
+  }
+}

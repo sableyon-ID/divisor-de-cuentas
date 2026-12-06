@@ -1,0 +1,39 @@
+import { calculateSplit } from '../calculation/split-calculator';
+import { SharedBill, toBill } from './shared-bill.model';
+
+const shared: SharedBill = {
+  id: 'b1',
+  code: 'abc',
+  title: 'Test',
+  locked: false,
+  settings: { pricesIncludeTax: true, taxRate: 19, tipRate: 0 },
+  participants: [
+    { id: 'ana', name: 'Ana' },
+    { id: 'beto', name: 'Beto' },
+  ],
+  items: [
+    { id: 'pizza', name: 'Pizza', unitPrice: 12000, quantity: 1 },
+    { id: 'bebida', name: 'Bebida', unitPrice: 2000, quantity: 1 },
+    { id: 'postre', name: 'Postre', unitPrice: 3000, quantity: 1 },
+  ],
+  claims: [
+    { itemId: 'pizza', participantId: 'ana' },
+    { itemId: 'pizza', participantId: 'beto' },
+    { itemId: 'bebida', participantId: 'beto' },
+  ],
+};
+
+describe('toBill', () => {
+  it('asigna cada producto a quienes lo marcaron', () => {
+    const bill = toBill(shared);
+    expect(bill.products.find((p) => p.id === 'pizza')?.assignedTo).toEqual(['ana', 'beto']);
+    expect(bill.products.find((p) => p.id === 'bebida')?.assignedTo).toEqual(['beto']);
+    expect(bill.products.find((p) => p.id === 'postre')?.assignedTo).toEqual([]);
+  });
+
+  it('divide entre todos los que marcaron el mismo producto', () => {
+    const result = calculateSplit(toBill(shared));
+    expect(result.people.map((p) => p.total)).toEqual([6000, 8000]);
+    expect(result.unassignedAmount).toBe(3000);
+  });
+});
