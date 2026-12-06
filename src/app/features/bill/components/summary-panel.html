@@ -80,6 +80,9 @@
       <button type="button" class="ghost" (click)="reopen()">Reabrir cuenta</button>
     }
   } @else if (store.isAdmin() && result.people.length) {
-    <button type="button" class="pay-all" (click)="markAllPaid()">Marcar como pagada por todos</button>
+    <button type="button" class="pay-all" [disabled]="store.paymentBlocked()" (click)="markAllPaid()">Marcar como pagada por todos</button>
+    @if (store.paymentBlocked()) {
+      <p class="hint">Disponible cuando todas las personas hayan marcado sus productos.</p>
+    }
   }
 </section>

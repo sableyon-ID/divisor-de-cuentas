@@ -50,6 +50,23 @@ import { SharedBillStore } from '../shared-bill-store';
         </div>
 
         <hr />
+        <label class="field">
+          Personas que participan (contándote a ti)
+          <input
+            type="number"
+            min="1"
+            max="50"
+            placeholder="Sin definir"
+            [value]="bill.expectedPeople ?? ''"
+            (change)="setExpected($event)"
+          />
+          <small class="hint">
+            Nadie podrá marcar su pago hasta que todas hayan marcado algún producto. Si alguien
+            se baja, baja este número. Déjalo vacío para no exigirlo.
+          </small>
+        </label>
+
+        <hr />
         <label class="switch">
           <input type="checkbox" [checked]="bill.locked" (change)="store.updateSettings({ locked: checkedOf($event) })" />
           Cerrar cuenta (nadie más puede unirse ni cambiar lo marcado)
@@ -66,6 +83,19 @@ export class SettingsPanel {
     const value = Number((event.target as HTMLInputElement).value);
     if (Number.isFinite(value) && value >= 0 && value <= 100) {
       void this.store.updateSettings({ [field]: value });
+    }
+  }
+
+  /** Número de personas esperadas; vacío = sin límite. */
+  protected setExpected(event: Event): void {
+    const raw = (event.target as HTMLInputElement).value.trim();
+    if (raw === '') {
+      void this.store.setExpectedPeople(null);
+      return;
+    }
+    const value = Math.floor(Number(raw));
+    if (Number.isFinite(value) && value >= 1 && value <= 50) {
+      void this.store.setExpectedPeople(value);
     }
   }
 

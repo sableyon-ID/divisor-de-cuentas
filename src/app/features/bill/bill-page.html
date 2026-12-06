@@ -26,6 +26,21 @@
       </div>
     }
 
+    @let ready = store.readiness();
+    @if (!store.allPaid()) {
+      @if (ready.missing > 0) {
+        <div class="warning waiting" role="status">
+          Faltan {{ ready.missing }} persona(s) por entrar a marcar sus productos
+          ({{ ready.ready }} de {{ ready.expected }}). Hasta entonces nadie puede marcar su pago.
+        </div>
+      } @else if (store.isAdmin() && ready.expected === null) {
+        <div class="hint waiting">
+          Tip: indica cuántas personas participan en «Configuración» y la cuenta no se podrá pagar
+          hasta que todas hayan marcado sus productos.
+        </div>
+      }
+    }
+
     <main class="layout">
       <div class="column">
         <app-share-panel />

@@ -87,7 +87,7 @@ import { SharedBillStore } from '../shared-bill-store';
               type="button"
               class="toggle"
               [class.active]="me.paid"
-              [disabled]="frozen"
+              [disabled]="frozen || (store.paymentBlocked() && !me.paid)"
               (click)="store.setPaid(me.id, !me.paid)"
             >
               {{ me.paid ? '✓ Ya pagué' : 'Ya pagué' }}

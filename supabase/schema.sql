@@ -28,6 +28,10 @@ create table if not exists public.bills (
 -- Pagos: la cuenta se da por pagada por todos y queda congelada
 alter table public.bills add column if not exists all_paid boolean not null default false;
 alter table public.bills add column if not exists paid_at timestamptz;
+-- Cuántas personas participan en total (contando al creador). Hasta que todas
+-- hayan marcado algún producto no se puede marcar nada como pagado. null = sin límite.
+alter table public.bills add column if not exists expected_people integer
+  check (expected_people is null or expected_people between 1 and 50);
 -- Quien adelantó el pago en el local y los datos para transferirle
 alter table public.bills add column if not exists payer_id uuid;
 alter table public.bills add column if not exists payer_details text
@@ -205,6 +209,7 @@ returns jsonb language sql stable security definer set search_path = public as $
     'tip_rate', b.tip_rate,
     'payer_id', b.payer_id,
     'payer_details', b.payer_details,
+    'expected_people', b.expected_people,
     'items', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', i.id, 'name', i.name, 'unit_price', i.unit_price, 'quantity', i.quantity
@@ -267,6 +272,29 @@ returns boolean language sql stable security definer set search_path = public as
   select _is_bill_admin(p_bill_id, p_admin_token);
 $$;
 
+-- Cuántas personas faltan por marcar algún producto (0 si no hay número esperado)
+create or replace function public._missing_people(p_bill_id uuid)
+returns integer language sql stable security definer set search_path = public as $$
+  select coalesce(greatest(
+    b.expected_people - (
+      select count(distinct c.participant_id)::integer from claims c where c.bill_id = b.id
+    ), 0), 0)
+  from bills b where b.id = p_bill_id;
+$$;
+
+-- El creador define cuántas personas participan (null = quitar el límite)
+create or replace function public.set_expected_people(
+  p_bill_id uuid, p_admin_token uuid, p_expected integer
+) returns void language plpgsql security definer set search_path = public as $$
+begin
+  perform _assert_admin(p_bill_id, p_admin_token);
+  perform _touch_bill(p_bill_id, false);
+  if p_expected is not null and p_expected not between 1 and 50 then
+    raise exception 'El número de personas debe estar entre 1 y 50' using errcode = 'P0001';
+  end if;
+  update bills set expected_people = p_expected where id = p_bill_id;
+end $$;
+
 -- Cambia nombre, IVA, propina o estado cerrado (null = no cambiar)
 create or replace function public.update_bill(
   p_bill_id uuid,
@@ -295,6 +323,9 @@ returns void language plpgsql security definer set search_path = public as $$
 begin
   perform _assert_admin(p_bill_id, p_admin_token);
   perform _touch_bill(p_bill_id, false);
+  if _missing_people(p_bill_id) > 0 then
+    raise exception 'Aún faltan personas por marcar sus productos' using errcode = 'P0001';
+  end if;
   update participants set paid = true, paid_at = coalesce(paid_at, now()) where bill_id = p_bill_id;
   update bills set all_paid = true, paid_at = now() where id = p_bill_id;
 end $$;
@@ -432,6 +463,9 @@ begin
     raise exception 'Persona inválida' using errcode = 'P0002';
   end if;
   perform _touch_bill(v_bill_id, false);
+  if p_paid and _missing_people(v_bill_id) > 0 then
+    raise exception 'Aún faltan personas por marcar sus productos' using errcode = 'P0001';
+  end if;
   update participants
   set paid = p_paid, paid_at = case when p_paid then now() else null end
   where id = p_participant_id;
@@ -565,6 +599,7 @@ grant execute on function
   public.create_bill(text),
   public.verify_admin(uuid, uuid),
   public.update_bill(uuid, uuid, text, boolean, numeric, numeric, boolean),
+  public.set_expected_people(uuid, uuid, integer),
   public.mark_all_paid(uuid, uuid),
   public.reopen_bill(uuid, uuid),
   public.delete_bill(uuid, uuid),

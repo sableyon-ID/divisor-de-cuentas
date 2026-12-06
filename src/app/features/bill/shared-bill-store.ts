@@ -3,6 +3,7 @@ import { calculateSplit } from '../../core/calculation/split-calculator';
 import {
   BillSettings,
   pendingParticipants,
+  readiness,
   SharedBill,
   SharedItem,
   toBill,
@@ -65,6 +66,14 @@ export class SharedBillStore {
     const bill = this.bill();
     return bill ? pendingParticipants(bill) : [];
   });
+
+  /** Cuántas personas faltan por marcar productos antes de poder pagar. */
+  readonly readiness = computed(() => {
+    const bill = this.bill();
+    return bill ? readiness(bill) : { expected: null, ready: 0, missing: 0 };
+  });
+  /** Mientras falten personas por marcar productos no se puede marcar nada como pagado. */
+  readonly paymentBlocked = computed(() => this.readiness().missing > 0);
 
   /** Resultado de la división, usando la misma calculadora de la fase 1. */
   readonly result = computed(() => {
@@ -230,6 +239,11 @@ export class SharedBillStore {
     const token = payerId ? this.payerToken(payerId) : null;
     if (!bill || !token) return this.deny();
     return this.run(() => this.repo.clearPayer(bill.id, token));
+  }
+
+  /** El creador define cuántas personas participan (null = sin límite). */
+  setExpectedPeople(expected: number | null): Promise<boolean> {
+    return this.adminRun((bill, token) => this.repo.setExpectedPeople(bill.id, token, expected));
   }
 
   /** El creador da la cuenta por pagada por todos: queda congelada. */

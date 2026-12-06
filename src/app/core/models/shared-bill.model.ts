@@ -38,6 +38,24 @@ export interface SharedBill {
   payerId: string | null;
   /** Datos de transferencia de quien pagó (nombre, RUT, banco, cuenta...). */
   payerDetails: string | null;
+  /** Personas que participan en total (con el creador). null = sin límite definido. */
+  expectedPeople: number | null;
+}
+
+/** Cuántas personas ya marcaron algún producto frente a las que se esperan. */
+export interface Readiness {
+  /** Personas esperadas (null si el creador no definió el número). */
+  expected: number | null;
+  /** Personas que ya marcaron al menos un producto. */
+  ready: number;
+  /** Cuántas faltan por marcar (0 si no hay número definido). */
+  missing: number;
+}
+
+export function readiness(shared: SharedBill): Readiness {
+  const ready = new Set(shared.claims.map((c) => c.participantId)).size;
+  const expected = shared.expectedPeople;
+  return { expected, ready, missing: expected === null ? 0 : Math.max(expected - ready, 0) };
 }
 
 /**

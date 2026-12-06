@@ -367,3 +367,5 @@ button.danger, button.ghost.danger { color: #b91c1c; border-color: #b91c1c; }
   color: #fff;
   font-size: 0.75rem;
 }
+
+.waiting { margin: 0 0 1rem; }

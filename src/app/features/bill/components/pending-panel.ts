@@ -15,7 +15,12 @@ import { SharedBillStore } from '../shared-bill-store';
         <div class="pending-row">
           <span>{{ person.name }}</span>
           <strong>{{ totalOf(person.id) | clp }}</strong>
-          <button type="button" class="ghost" (click)="store.setPaid(person.id, true)">
+          <button
+            type="button"
+            class="ghost"
+            [disabled]="store.paymentBlocked()"
+            (click)="store.setPaid(person.id, true)"
+          >
             Marcar pagado
           </button>
         </div>

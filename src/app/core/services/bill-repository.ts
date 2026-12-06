@@ -43,6 +43,7 @@ interface BillJson {
   tip_rate: number;
   payer_id: string | null;
   payer_details: string | null;
+  expected_people: number | null;
   items: { id: string; name: string; unit_price: number; quantity: number }[];
   participants: { id: string; name: string; paid: boolean }[];
   claims: { item_id: string; participant_id: string }[];
@@ -120,6 +121,15 @@ export class BillRepository {
       p_tax_rate: changes.taxRate ?? null,
       p_tip_rate: changes.tipRate ?? null,
       p_locked: changes.locked ?? null,
+    });
+  }
+
+  /** Define cuántas personas participan (null = sin límite). */
+  setExpectedPeople(billId: string, adminToken: string, expected: number | null): Promise<void> {
+    return this.call('set_expected_people', {
+      p_bill_id: billId,
+      p_admin_token: adminToken,
+      p_expected: expected,
     });
   }
 
@@ -275,6 +285,7 @@ function mapBill(row: BillJson): SharedBill {
     claims: row.claims.map((c) => ({ itemId: c.item_id, participantId: c.participant_id })),
     payerId: row.payer_id,
     payerDetails: row.payer_details,
+    expectedPeople: row.expected_people,
   };
 }
 

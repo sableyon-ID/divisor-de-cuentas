@@ -1,5 +1,5 @@
 import { calculateSplit } from '../calculation/split-calculator';
-import { pendingParticipants, SharedBill, toBill } from './shared-bill.model';
+import { pendingParticipants, readiness, SharedBill, toBill } from './shared-bill.model';
 
 const shared: SharedBill = {
   id: 'b1',
@@ -24,6 +24,7 @@ const shared: SharedBill = {
   ],
   payerId: null,
   payerDetails: null,
+  expectedPeople: null,
 };
 
 describe('toBill', () => {
@@ -60,5 +61,19 @@ describe('pendingParticipants', () => {
   it('no incluye a quien adelantó el pago', () => {
     const bill: SharedBill = { ...shared, payerId: 'ana', payerDetails: 'Ana\n1-9' };
     expect(pendingParticipants(bill).map((p) => p.id)).toEqual(['beto']);
+  });
+});
+
+describe('readiness', () => {
+  it('sin número esperado nunca bloquea', () => {
+    expect(readiness(shared)).toEqual({ expected: null, ready: 2, missing: 0 });
+  });
+
+  it('cuenta cuántas personas faltan por marcar productos', () => {
+    expect(readiness({ ...shared, expectedPeople: 4 })).toEqual({ expected: 4, ready: 2, missing: 2 });
+  });
+
+  it('no queda negativo si hay más personas que las esperadas', () => {
+    expect(readiness({ ...shared, expectedPeople: 1 }).missing).toBe(0);
   });
 });
