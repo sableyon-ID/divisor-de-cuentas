@@ -9,7 +9,9 @@ import { SharedBillStore } from '../shared-bill-store';
     <section class="card">
       <div class="share-header">
         <h2>{{ bill.title }}</h2>
-        @if (bill.locked) {
+        @if (bill.allPaid) {
+          <span class="badge ok">✓ Pagada</span>
+        } @else if (bill.locked) {
           <span class="badge">Cerrada</span>
         }
       </div>
@@ -24,13 +26,13 @@ import { SharedBillStore } from '../shared-bill-store';
         </button>
       </div>
 
-      @if (store.isAdmin()) {
+      @if (adminLink(); as link) {
         <details class="admin-link">
           <summary>Link de administrador</summary>
           <p class="hint">
             Permite editar la cuenta desde otro dispositivo. <strong>No lo compartas.</strong>
           </p>
-          <button type="button" class="ghost" (click)="copy(adminLink(), 'admin')">
+          <button type="button" class="ghost" (click)="copy(link, 'admin')">
             {{ copied() === 'admin' ? '¡Copiado!' : 'Copiar link de administrador' }}
           </button>
         </details>
@@ -47,9 +49,14 @@ export class SharePanel {
   protected readonly guestLink = computed(
     () => `${location.origin}${location.pathname}#/c/${this.store.bill()!.code}`,
   );
-  protected readonly adminLink = computed(
-    () => `${this.guestLink()}?admin=${this.store.adminToken()}`,
-  );
+  /**
+   * Solo existe si este navegador tiene el token propio de la cuenta.
+   * Nunca se usa el token del administrador general: no debe quedar en un link.
+   */
+  protected readonly adminLink = computed(() => {
+    const token = this.store.billAdminToken();
+    return token ? `${this.guestLink()}?admin=${token}` : null;
+  });
 
   protected async copy(text: string, kind: 'guest' | 'admin'): Promise<void> {
     try {

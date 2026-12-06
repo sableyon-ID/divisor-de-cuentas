@@ -1,6 +1,7 @@
 @let result = store.result()!;
 @let settings = store.bill()!.settings;
 @let meId = store.me()?.id;
+@let payerId = store.payer()?.id;
 
 <section class="card summary">
   <h2>Resumen</h2>
@@ -22,6 +23,11 @@
           {{ split.person.name }}
           @if (split.person.id === meId) {
             <small>(tú)</small>
+          }
+          @if (split.person.id === payerId) {
+            <span class="tag">pagó la cuenta</span>
+          } @else if (isPaid(split.person.id)) {
+            <span class="tag ok">✓ pagó</span>
           }
         </span>
         <strong>{{ split.total | clp }}</strong>
@@ -66,5 +72,14 @@
       <dt class="grand">Total</dt>
       <dd class="grand">{{ result.total | clp }}</dd>
     </dl>
+  }
+
+  @if (store.allPaid()) {
+    <div class="paid-banner" role="status">✓ Cuenta pagada por todos</div>
+    @if (store.isSuperAdmin()) {
+      <button type="button" class="ghost" (click)="reopen()">Reabrir cuenta</button>
+    }
+  } @else if (store.isAdmin() && result.people.length) {
+    <button type="button" class="pay-all" (click)="markAllPaid()">Marcar como pagada por todos</button>
   }
 </section>

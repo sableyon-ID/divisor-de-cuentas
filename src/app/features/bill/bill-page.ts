@@ -3,6 +3,8 @@ import { Router, RouterLink } from '@angular/router';
 import { ItemsPanel } from './components/items-panel';
 import { JoinPanel } from './components/join-panel';
 import { ParticipantsPanel } from './components/participants-panel';
+import { PaymentPanel } from './components/payment-panel';
+import { PendingPanel } from './components/pending-panel';
 import { SettingsPanel } from './components/settings-panel';
 import { SharePanel } from './components/share-panel';
 import { SummaryPanel } from './components/summary-panel';
@@ -11,7 +13,17 @@ import { SharedBillStore } from './shared-bill-store';
 /** Página de una cuenta compartida: /c/:code */
 @Component({
   selector: 'app-bill-page',
-  imports: [RouterLink, SharePanel, JoinPanel, ItemsPanel, ParticipantsPanel, SettingsPanel, SummaryPanel],
+  imports: [
+    RouterLink,
+    SharePanel,
+    JoinPanel,
+    PaymentPanel,
+    PendingPanel,
+    ItemsPanel,
+    ParticipantsPanel,
+    SettingsPanel,
+    SummaryPanel,
+  ],
   providers: [SharedBillStore],
   templateUrl: './bill-page.html',
 })

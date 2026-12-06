@@ -22,7 +22,9 @@ import { SharedBillStore } from '../shared-bill-store';
         </div>
       }
 
-      @if (bill.locked) {
+      @if (bill.allPaid) {
+        <p class="hint">La cuenta ya está pagada: no se pueden unir personas nuevas.</p>
+      } @else if (bill.locked) {
         <p class="hint">La cuenta está cerrada: ya no se pueden unir personas nuevas.</p>
       } @else {
         <form class="row join-form" (ngSubmit)="join()">
@@ -38,7 +40,7 @@ import { SharedBillStore } from '../shared-bill-store';
       }
 
       @if (store.isAdmin()) {
-        <p class="hint">Como creador puedes editar los productos sin unirte.</p>
+        <p class="hint">Como administrador puedes editar los productos sin unirte.</p>
       }
     </section>
   `,

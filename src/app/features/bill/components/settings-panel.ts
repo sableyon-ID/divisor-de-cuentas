@@ -9,49 +9,52 @@ import { SharedBillStore } from '../shared-bill-store';
     <section class="card">
       <h2>Configuración</h2>
 
-      <label class="field">
-        Nombre de la cuenta
-        <input maxlength="80" [value]="bill.title" (change)="store.updateSettings({ title: textOf($event) })" />
-      </label>
-
-      <label class="switch">
-        <input
-          type="checkbox"
-          [checked]="bill.settings.pricesIncludeTax"
-          (change)="store.updateSettings({ pricesIncludeTax: checkedOf($event) })"
-        />
-        Los precios de la boleta ya incluyen IVA
-      </label>
-
-      <div class="settings-grid">
-        <label>
-          IVA (%)
-          <input type="number" min="0" max="100" [value]="bill.settings.taxRate" (change)="setRate('taxRate', $event)" />
+      <!-- Con la cuenta pagada nada se puede cambiar -->
+      <fieldset class="plain" [disabled]="store.allPaid()">
+        <label class="field">
+          Nombre de la cuenta
+          <input maxlength="80" [value]="bill.title" (change)="store.updateSettings({ title: textOf($event) })" />
         </label>
-        <label>
-          Propina (%)
-          <input type="number" min="0" max="100" [value]="bill.settings.tipRate" (change)="setRate('tipRate', $event)" />
+
+        <label class="switch">
+          <input
+            type="checkbox"
+            [checked]="bill.settings.pricesIncludeTax"
+            (change)="store.updateSettings({ pricesIncludeTax: checkedOf($event) })"
+          />
+          Los precios de la boleta ya incluyen IVA
         </label>
-      </div>
 
-      <div class="assign">
-        @for (preset of tipPresets; track preset) {
-          <button
-            type="button"
-            class="toggle"
-            [class.active]="bill.settings.tipRate === preset"
-            (click)="store.updateSettings({ tipRate: preset })"
-          >
-            {{ preset === 0 ? 'Sin propina' : preset + '%' }}
-          </button>
-        }
-      </div>
+        <div class="settings-grid">
+          <label>
+            IVA (%)
+            <input type="number" min="0" max="100" [value]="bill.settings.taxRate" (change)="setRate('taxRate', $event)" />
+          </label>
+          <label>
+            Propina (%)
+            <input type="number" min="0" max="100" [value]="bill.settings.tipRate" (change)="setRate('tipRate', $event)" />
+          </label>
+        </div>
 
-      <hr />
-      <label class="switch">
-        <input type="checkbox" [checked]="bill.locked" (change)="store.updateSettings({ locked: checkedOf($event) })" />
-        Cerrar cuenta (nadie más puede unirse ni cambiar lo marcado)
-      </label>
+        <div class="assign">
+          @for (preset of tipPresets; track preset) {
+            <button
+              type="button"
+              class="toggle"
+              [class.active]="bill.settings.tipRate === preset"
+              (click)="store.updateSettings({ tipRate: preset })"
+            >
+              {{ preset === 0 ? 'Sin propina' : preset + '%' }}
+            </button>
+          }
+        </div>
+
+        <hr />
+        <label class="switch">
+          <input type="checkbox" [checked]="bill.locked" (change)="store.updateSettings({ locked: checkedOf($event) })" />
+          Cerrar cuenta (nadie más puede unirse ni cambiar lo marcado)
+        </label>
+      </fieldset>
     </section>
   `,
 })

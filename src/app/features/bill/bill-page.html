@@ -5,7 +5,7 @@
   @case ('not-found') {
     <section class="card narrow center">
       <h2>No encontramos esta cuenta</h2>
-      <p class="hint">Revisa que el link esté completo.</p>
+      <p class="hint">Revisa que el link esté completo. Puede que el administrador la haya eliminado.</p>
       <a routerLink="/">Ir al inicio</a>
     </section>
   }
@@ -32,7 +32,13 @@
         @if (!store.me()) {
           <app-join-panel />
         }
+        @if (store.payer() || store.me() || store.isAdmin()) {
+          <app-payment-panel />
+        }
         <app-items-panel />
+        @if (store.isAdmin() && !store.allPaid()) {
+          <app-pending-panel />
+        }
         <app-participants-panel />
         @if (store.isAdmin()) {
           <app-settings-panel />

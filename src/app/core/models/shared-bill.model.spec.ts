@@ -1,15 +1,16 @@
 import { calculateSplit } from '../calculation/split-calculator';
-import { SharedBill, toBill } from './shared-bill.model';
+import { pendingParticipants, SharedBill, toBill } from './shared-bill.model';
 
 const shared: SharedBill = {
   id: 'b1',
   code: 'abc',
   title: 'Test',
   locked: false,
+  allPaid: false,
   settings: { pricesIncludeTax: true, taxRate: 19, tipRate: 0 },
   participants: [
-    { id: 'ana', name: 'Ana' },
-    { id: 'beto', name: 'Beto' },
+    { id: 'ana', name: 'Ana', paid: false },
+    { id: 'beto', name: 'Beto', paid: false },
   ],
   items: [
     { id: 'pizza', name: 'Pizza', unitPrice: 12000, quantity: 1 },
@@ -21,6 +22,8 @@ const shared: SharedBill = {
     { itemId: 'pizza', participantId: 'beto' },
     { itemId: 'bebida', participantId: 'beto' },
   ],
+  payerId: null,
+  payerDetails: null,
 };
 
 describe('toBill', () => {
@@ -35,5 +38,27 @@ describe('toBill', () => {
     const result = calculateSplit(toBill(shared));
     expect(result.people.map((p) => p.total)).toEqual([6000, 8000]);
     expect(result.unassignedAmount).toBe(3000);
+  });
+});
+
+describe('pendingParticipants', () => {
+  it('lista a quienes aún no pagan', () => {
+    expect(pendingParticipants(shared).map((p) => p.id)).toEqual(['ana', 'beto']);
+  });
+
+  it('no incluye a quienes ya pagaron', () => {
+    const bill: SharedBill = {
+      ...shared,
+      participants: [
+        { id: 'ana', name: 'Ana', paid: true },
+        { id: 'beto', name: 'Beto', paid: false },
+      ],
+    };
+    expect(pendingParticipants(bill).map((p) => p.id)).toEqual(['beto']);
+  });
+
+  it('no incluye a quien adelantó el pago', () => {
+    const bill: SharedBill = { ...shared, payerId: 'ana', payerDetails: 'Ana\n1-9' };
+    expect(pendingParticipants(bill).map((p) => p.id)).toEqual(['beto']);
   });
 });

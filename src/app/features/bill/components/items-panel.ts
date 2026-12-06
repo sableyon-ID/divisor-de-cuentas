@@ -9,6 +9,7 @@ import { SharedBillStore } from '../shared-bill-store';
  * - Administrador: agrega, edita, elimina y puede marcar por cualquier persona.
  * - Invitado: marca "Es mío" en lo que consumió.
  * Si varias personas marcan el mismo producto, se divide entre ellas.
+ * Con la cuenta pagada todo queda deshabilitado, también para el creador.
  */
 @Component({
   selector: 'app-items-panel',
@@ -28,11 +29,13 @@ export class ItemsPanel {
     const price = this.price();
     if (!this.name().trim() || price === null || price < 0) return;
     this.adding.set(true);
-    await this.store.addItem(this.name(), price, this.quantity() || 1);
+    const ok = await this.store.addItem(this.name(), price, this.quantity() || 1);
     this.adding.set(false);
-    this.name.set('');
-    this.price.set(null);
-    this.quantity.set(1);
+    if (ok) {
+      this.name.set('');
+      this.price.set(null);
+      this.quantity.set(1);
+    }
   }
 
   /** Personas que marcaron el producto. */

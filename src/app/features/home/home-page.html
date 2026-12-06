@@ -23,31 +23,76 @@
       </button>
     </form>
     @if (error()) {
-      <p class="error-text">{{ error() }}</p>
+      <p class="error-text" role="alert">{{ error() }}</p>
     }
   </section>
 
-  @if (recent().length) {
+  @if (admin.isAdmin()) {
+    <section class="card">
+      <h2>Todas las cuentas ({{ allBills().length }})</h2>
+      <p class="hint">Como administrador puedes eliminar cualquier cuenta.</p>
+      <ul class="recent">
+        @for (bill of allBills(); track bill.id) {
+          <li [class.paid]="bill.allPaid">
+            <a [routerLink]="['/c', bill.code]">
+              <strong>
+                @if (bill.allPaid) {
+                  <span class="check" aria-hidden="true">✓</span>
+                }
+                {{ bill.title }}
+              </strong>
+              <small>
+                {{ bill.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ bill.participantsCount }} personas ·
+                {{ bill.itemsCount }} productos
+                @if (bill.allPaid) {
+                  · Pagada
+                }
+              </small>
+            </a>
+            <button
+              type="button"
+              class="icon-btn danger"
+              title="Eliminar cuenta"
+              [attr.aria-label]="'Eliminar ' + bill.title"
+              (click)="deleteBill(bill)"
+            >
+              🗑
+            </button>
+          </li>
+        } @empty {
+          <li class="hint">Aún no hay cuentas.</li>
+        }
+      </ul>
+    </section>
+  } @else if (recent().length) {
     <section class="card">
       <h2>Tus cuentas recientes</h2>
       <ul class="recent">
-        @for (access of recent(); track access.code) {
-          <li>
-            <a [routerLink]="['/c', access.code]">
-              <strong>{{ access.title || access.code }}</strong>
+        @for (bill of recent(); track bill.code) {
+          <li [class.paid]="bill.allPaid">
+            <a [routerLink]="['/c', bill.code]">
+              <strong>
+                @if (bill.allPaid) {
+                  <span class="check" aria-hidden="true">✓</span>
+                }
+                {{ bill.title }}
+              </strong>
               <small>
-                {{ access.lastVisit | date: 'dd/MM/yyyy HH:mm' }}
-                @if (access.adminToken) {
+                {{ bill.lastVisit | date: 'dd/MM/yyyy HH:mm' }}
+                @if (bill.isCreator) {
                   · creada por ti
+                }
+                @if (bill.allPaid) {
+                  · Pagada
                 }
               </small>
             </a>
             <button
               type="button"
               class="icon-btn"
-              title="Quitar de la lista"
-              [attr.aria-label]="'Quitar ' + (access.title || access.code) + ' de la lista'"
-              (click)="forget(access.code)"
+              title="Quitar de la lista (no elimina la cuenta)"
+              [attr.aria-label]="'Quitar ' + bill.title + ' de la lista'"
+              (click)="forget(bill.code)"
             >
               ×
             </button>

@@ -86,12 +86,29 @@ button {
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.3rem;
+  min-height: 2rem;
   background: var(--primary-soft);
   border-radius: 999px;
-  padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+  padding: 0.25rem 0.85rem;
+  line-height: 1.2;
 }
-.chip-remove { background: transparent; color: var(--text); padding: 0 0.4rem; font-size: 1.1rem; line-height: 1; }
+/* Con botón de quitar, el borde derecho se acerca para que el botón quede centrado */
+.chip:has(.chip-remove) { padding-right: 0.35rem; }
+.chip-remove {
+  background: transparent;
+  color: var(--text);
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  line-height: 1;
+}
 
 /* Productos */
 .product-form {
@@ -246,4 +263,107 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0 0.75rem; 
   padding: 0.5rem 0.5rem 0.5rem 1rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   .icon-btn { color: #fff; }
+}
+
+/* ---------- Fase 3: pagos y administrador ---------- */
+.header-actions { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+.header-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 6px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.admin-badge { background: #fef3c7; color: #92400e; border-radius: 999px; padding: 0.15rem 0.7rem; font-size: 0.8rem; font-weight: 600; }
+.admin-popover {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 20;
+  width: min(300px, 90vw);
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); }
+  input { width: 100%; }
+  .row { margin-top: 0.75rem; }
+}
+
+fieldset.plain { border: none; margin: 0; padding: 0; min-width: 0; }
+fieldset.plain:disabled { opacity: 0.6; }
+.frozen-note { background: #ecfdf5; color: #166534; border-radius: 6px; padding: 0.5rem 0.75rem; margin: 0 0 0.75rem; font-size: 0.9rem; }
+
+.payment .row { flex-wrap: wrap; }
+.bank-details {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.payer-form { margin-top: 0.75rem; label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; color: var(--muted); } }
+textarea {
+  font: inherit;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  resize: vertical;
+  &:focus { outline: 2px solid var(--primary-soft); border-color: var(--primary); }
+}
+.my-share {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+button.danger, button.ghost.danger { color: #b91c1c; border-color: #b91c1c; }
+.icon-btn.danger { color: #b91c1c; }
+
+.pending-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.chip-check { color: #15803d; font-weight: 700; }
+.chip.me .chip-check { color: #fff; }
+.chip-remove:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.tag { font-size: 0.75rem; background: var(--bg); color: var(--muted); border-radius: 999px; padding: 0.05rem 0.5rem; margin-left: 0.25rem; font-weight: 500; }
+.tag.ok { background: #dcfce7; color: #166534; }
+.badge.ok { background: #dcfce7; color: #166534; }
+
+.pay-all { width: 100%; margin-top: 1rem; background: #15803d; }
+.paid-banner { margin-top: 1rem; background: #dcfce7; color: #166534; border: 1px solid #86efac; border-radius: 8px; padding: 0.7rem 0.9rem; font-weight: 600; text-align: center; }
+.summary .ghost { width: 100%; margin-top: 0.6rem; }
+
+/* Lista de cuentas: las pagadas salen en verde con check */
+.recent li.paid { background: #f0fdf4; border-left: 4px solid #16a34a; padding-left: 0.6rem; }
+.recent li.paid strong { color: #166534; }
+.check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.75rem;
 }

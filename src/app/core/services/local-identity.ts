@@ -8,6 +8,11 @@ export interface BillAccess {
   adminToken?: string;
   /** ID de la persona con la que este navegador se unió a la cuenta. */
   participantId?: string;
+  /**
+   * Claves secretas de las personas con las que este navegador se unió (id -> clave).
+   * Permiten registrar o cambiar los datos de transferencia de esa persona.
+   */
+  participantSecrets?: Record<string, string>;
   lastVisit: string;
 }
 
@@ -46,6 +51,12 @@ export class LocalIdentity {
     };
     const others = this.list().filter((a) => a.code !== code);
     this.write([updated, ...others].slice(0, MAX_RECENT));
+  }
+
+  /** Guarda la clave secreta de una persona sin perder las de otras personas. */
+  rememberSecret(code: string, participantId: string, secret: string): void {
+    const secrets = { ...this.get(code)?.participantSecrets, [participantId]: secret };
+    this.save(code, { participantSecrets: secrets });
   }
 
   forget(code: string): void {

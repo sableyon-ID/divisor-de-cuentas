@@ -12,14 +12,18 @@ import { SharedBillStore } from '../shared-bill-store';
         <ul class="chips">
           @for (person of bill.participants; track person.id) {
             <li class="chip" [class.me]="person.id === store.me()?.id">
-              {{ person.name }}
+              <span class="chip-name">{{ person.name }}</span>
               @if (person.id === store.me()?.id) {
                 <small>(tú)</small>
+              }
+              @if (person.paid && person.id !== bill.payerId) {
+                <span class="chip-check" title="Ya pagó" aria-label="Ya pagó">✓</span>
               }
               @if (store.isAdmin()) {
                 <button
                   type="button"
                   class="chip-remove"
+                  [disabled]="store.allPaid()"
                   [attr.aria-label]="'Quitar a ' + person.name"
                   (click)="remove(person.id, person.name)"
                 >
